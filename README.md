@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SMSF Portfolio Tracker
 
-## Getting Started
+A personal portfolio tracking web app for Australian (ASX) and international share markets. Track performance, dividends, and benchmark against major indices — all with automatic AUD conversion.
 
-First, run the development server:
+## Features
+
+- **Portfolio Management** — Add holdings with multiple transactions per ticker, track cost basis (FIFO)
+- **Live Market Data** — Real-time quotes and historical prices via Yahoo Finance
+- **Portfolio Calculations** — Unrealised P&L, % return, dividend income, dividend yield
+- **Benchmarking** — Compare performance against ASX 200, S&P 500, and NASDAQ
+- **Currency Handling** — Automatic USD/AUD conversion using live FX rates
+- **Visualisations** — Portfolio value over time, allocation pie chart, dividend income bar chart
+- **CSV Import** — Import transactions from broker CSV exports
+- **Data Caching** — SQLite-backed cache to avoid API rate limits
+
+## Tech Stack
+
+- **Frontend**: Next.js 15, React, Tailwind CSS, Recharts
+- **Backend**: Next.js API Routes
+- **Database**: SQLite (via better-sqlite3)
+- **Market Data**: yahoo-finance2
+
+## Quick Start
 
 ```bash
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) and click "Load Example Data" to populate with sample holdings.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+├── app/
+│   ├── api/              # API routes
+│   │   ├── holdings/     # CRUD for holdings
+│   │   ├── transactions/ # CRUD for transactions
+│   │   ├── portfolio/    # Summary & performance
+│   │   ├── benchmarks/   # Index comparisons
+│   │   ├── dividends/    # Dividend history
+│   │   ├── market-data/  # Price & dividend data
+│   │   ├── import/       # CSV import
+│   │   └── seed/         # Load example data
+│   ├── holdings/         # Holdings list & detail pages
+│   ├── benchmarks/       # Benchmark comparison page
+│   ├── dividends/        # Dividend income page
+│   └── import/           # CSV import page
+├── components/
+│   ├── charts/           # Recharts components
+│   ├── layout/           # Sidebar navigation
+│   └── ui/               # Reusable UI components
+└── lib/
+    ├── db.ts             # SQLite database setup & schema
+    ├── market-data.ts    # Yahoo Finance integration & caching
+    ├── portfolio.ts      # Portfolio calculations & XIRR
+    └── utils.ts          # Formatting utilities
+```
 
-## Learn More
+## Database
 
-To learn more about Next.js, take a look at the following resources:
+SQLite database (`portfolio.db`) is created automatically on first run. Tables:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `holdings` — Ticker, name, exchange, currency
+- `transactions` — Buy/sell with quantity, price, fees, date
+- `market_data_cache` — Historical price cache
+- `dividend_cache` — Dividend history cache
+- `fx_rates_cache` — Exchange rate cache
+- `quote_cache` — Current quote cache
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## CSV Import Format
 
-## Deploy on Vercel
+```csv
+ticker,type,quantity,price,fees,date,notes
+BHP.AX,BUY,100,42.50,9.95,2023-06-15,Initial purchase
+AAPL,BUY,30,175.50,0,2023-07-01,US stock
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Required columns: `ticker/symbol`, `quantity/qty`, `price`, `date`
+Optional: `type` (BUY/SELL), `fees/brokerage`, `notes`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Environment Variables
+
+No API keys required. Yahoo Finance data is fetched via the `yahoo-finance2` library which uses public endpoints.
+
+See `.env.example` for optional configuration.
+
+## Notes
+
+- ASX tickers must use the `.AX` suffix (e.g., `BHP.AX`, `CBA.AX`)
+- All portfolio totals are displayed in AUD
+- Market data is cached (quotes: 15 min, historical: 24 hours, FX: 1 hour)
+- Single-user app — no authentication required
